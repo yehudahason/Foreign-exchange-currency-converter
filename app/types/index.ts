@@ -28,38 +28,18 @@ export type Currency = {
 
 export type CurrencyList = Currency[];
 
-export type ExchangeRateHourly = {
-  time: string;
-  datetime: string;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-};
-
-export type HourlyChartProps = {
-  data: ExchangeRateHourly[];
-};
-
-export type TooltipEntry = {
-  payload: ExchangeRateHourly;
-};
-
-export type CustomTooltipProps = {
-  active?: boolean;
-  payload?: TooltipEntry[];
-};
-
 export type ExchangeRate = {
   date: string;
   base: string;
   quote: string;
   rate: number;
 };
-export type ChartRange = "1d" | "1w" | "1m" | "3m" | "1y" | "3y" | "5y";
+export const rangesArr: ChartRange[] = ["1D", "1W", "1M", "3M", "1Y", "5Y"];
+export type ChartRange = "1D" | "1W" | "1M" | "3M" | "1Y" | "3Y" | "5Y";
 export type ChartProps = {
   data: ExchangeRate[];
   range: ChartRange;
+  ticks: string[] | undefined;
 };
 
 export type TooltipProps = {
@@ -74,3 +54,37 @@ export type CurrencyInfo = {
   name: string;
 };
 export type CurrencyMap = Record<string, CurrencyInfo>;
+
+export type Changes = {
+  open: number;
+  last: number;
+  change: number;
+  percent: number;
+};
+
+//WITH NO  USD !!
+export const POPULAR_CURRENCIES = [
+  "EUR",
+  "GBP",
+  "JPY",
+  "CHF",
+  "CAD",
+  "AUD",
+  "NZD",
+  "CNY",
+  "HKD",
+  "SGD",
+  "SEK",
+  "NOK",
+  "DKK",
+  "PLN",
+  "CZK",
+  "HUF",
+  "RON",
+  "TRY",
+  "ILS",
+  "MXN",
+  "BRL",
+  "INR",
+  "ZAR",
+];

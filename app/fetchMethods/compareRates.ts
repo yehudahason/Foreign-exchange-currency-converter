@@ -7,25 +7,23 @@ export async function compareRate(time: string, rate: Rates) {
   const today = new Date();
 
   switch (time) {
-    case "1d":
-      today.setDate(today.getDate() - 1);
-      break;
-    case "1w":
+    case "1D":
+    case "1W":
       today.setDate(today.getDate() - 7);
       break;
-    case "1m":
-      today.setMonth(today.getMonth() - 1);
+    case "1M":
+      today.setDate(today.getDate() - 30);
       break;
-    case "3m":
+    case "3M":
       today.setMonth(today.getMonth() - 3);
       break;
-    case "1y":
+    case "1Y":
       today.setFullYear(today.getFullYear() - 1);
       break;
-    case "3y":
+    case "3Y":
       today.setFullYear(today.getFullYear() - 3);
       break;
-    case "5y":
+    case "5Y":
       today.setFullYear(today.getFullYear() - 5);
       break;
   }
@@ -33,12 +31,14 @@ export async function compareRate(time: string, rate: Rates) {
   const from = formatUTCDate(today);
 
   const res = await fetch(
-    `https://api.frankfurter.dev/v2/rates?from=${from}&base=${rate.base}&quotes=${rate.quotes}`,
+    `/api/rates?base=${rate.base}&quote=${rate.quotes}&from=${from}`,
   );
 
   if (!res.ok) {
     throw new Error("Failed to fetch rates");
   }
 
-  return res.json();
+  const log = await res.json();
+  console.log(log);
+  return log;
 }

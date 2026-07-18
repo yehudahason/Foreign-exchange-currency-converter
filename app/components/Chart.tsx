@@ -34,30 +34,30 @@ function CustomTooltip({ active, payload }: TooltipProps) {
   );
 }
 
-export default function Chart({ data, range }: ChartProps) {
+export default function Chart({ data, range, ticks }: ChartProps) {
   const formatTick = (date: string) => {
     const d = new Date(date);
 
     switch (range) {
-      case "1d":
-      case "1w":
-      case "1m":
+      case "1D":
+      case "1W":
+      case "1M":
         return d.toLocaleDateString("en-US", {
           month: "short",
           day: "numeric",
           timeZone: "UTC",
         });
 
-      case "3m":
-      case "1y":
+      case "3M":
+      case "1Y":
         return d.toLocaleDateString("en-US", {
           month: "short",
           year: "2-digit",
           timeZone: "UTC",
         });
 
-      case "3y":
-      case "5y":
+      case "3Y":
+      case "5Y":
         return d.getUTCFullYear().toString();
 
       default:
@@ -66,7 +66,7 @@ export default function Chart({ data, range }: ChartProps) {
   };
 
   return (
-    <div className="h-[420px] w-full rounded-xl bg-black p-0 shadow">
+    <div className="h-[20rem] w-full rounded-xl bg-neutral-900 p-0 shadow">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={data}
@@ -92,6 +92,7 @@ export default function Chart({ data, range }: ChartProps) {
 
           <XAxis
             dataKey="date"
+            ticks={ticks}
             tickFormatter={formatTick}
             tickLine={false}
             axisLine={false}
@@ -102,10 +103,7 @@ export default function Chart({ data, range }: ChartProps) {
             tickFormatter={(value: number) => value.toFixed(2)}
             tickLine={false}
             axisLine={false}
-            domain={[
-              (min: number) => min - 0.002,
-              (max: number) => max + 0.002,
-            ]}
+            domain={["dataMin - 0.0002", "dataMax + 0.0002"]}
           />
 
           <Tooltip
