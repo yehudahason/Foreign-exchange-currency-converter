@@ -1,9 +1,10 @@
 // CurrencySelect.tsx
-import { useRef, useState, useEffect, useMemo } from "react";
+import { useRef, useState, useEffect, useMemo, useId } from "react";
 import CurrencyList from "./CurrencyList";
 import { CurrencyMap } from "../types";
 
 type Props = {
+  "aria-label": string;
   selected: string;
   setSelected: (code: string) => void;
   mergeObject: CurrencyMap;
@@ -19,12 +20,17 @@ export default function CurrencySelect({
   setSelected,
   othersCurrencies,
   left,
+  "aria-label": ariaLabel,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
 
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const id = useId();
+  const searchId = `${id}-currency-search`;
+  const listboxId = `${id}-currency-listbox`;
 
   const itemsP = popularCurrencies.filter(
     (code) =>
@@ -38,7 +44,7 @@ export default function CurrencySelect({
       mergeObject[code].name.toLowerCase().includes(query.toLowerCase()),
   );
 
-  const filtered = useMemo(() => [...itemsP, ...itemsO], [itemsO, itemsP]);
+  const filtered = useMemo(() => [...itemsP, ...itemsO], [itemsP, itemsO]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     switch (e.key) {
@@ -74,31 +80,37 @@ export default function CurrencySelect({
         });
     }
   }, [highlightedIndex, filtered]);
+
   useEffect(() => {
-    const id = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (open) {
         setHighlightedIndex(0);
         inputRef.current?.focus();
       } else {
         setHighlightedIndex(-1);
+        setQuery("");
       }
     }, 0);
-    return () => window.clearTimeout(id);
+
+    return () => window.clearTimeout(timer);
   }, [open]);
+
   return (
     <>
       <button
         type="button"
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls="currency-listbox"
-        onClick={() => setOpen(!open)}
-        className="relative  cursor-pointer flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-neutral-800 p-2 min-w-fit"
+        aria-controls={listboxId}
+        onClick={() => setOpen((prev) => !prev)}
+        className="relative flex min-w-fit cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-neutral-800 p-2"
       >
         <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full">
           <img
             src={`https://flagcdn.com/${mergeObject[selected].flag}.svg`}
-            alt={mergeObject[selected].name}
+            alt=""
+            aria-hidden="true"
             className="h-full w-full object-cover"
           />
         </div>
@@ -108,24 +120,25 @@ export default function CurrencySelect({
         <img
           src="/images/icon-chevron-down.svg"
           alt=""
+          aria-hidden="true"
           className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
         <div
-          className={`absolute top-15 ${left ? "z-30 -right-4" : "-right-4"} border border-zinc-700 w-72 rounded-xl bg-[#1b1d24] p-2`}
+          className={`absolute top-15 ${left ? "z-30 -right-4" : "-right-4"} w-72 rounded-xl border border-zinc-700 bg-[#1b1d24] p-2`}
         >
-          <label htmlFor="currency-search" className="sr-only">
+          <label htmlFor={searchId} className="sr-only">
             Search currencies
           </label>
 
           <input
             ref={inputRef}
-            id="currency-search"
+            id={searchId}
             role="combobox"
             aria-expanded={open}
-            aria-controls="currency-listbox"
+            aria-controls={listboxId}
             aria-autocomplete="list"
             aria-haspopup="listbox"
             aria-activedescendant={
@@ -137,13 +150,13 @@ export default function CurrencySelect({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Search currencies..."
-            className=" w-full rounded border  border-zinc-600 bg-transparent px-3 py-3 text-preset-5 text-gray-200 focus:border-gray-400 focus:outline-none"
+            className="w-full rounded border border-zinc-600 bg-transparent px-3 py-3 text-preset-5 text-gray-200 focus:border-gray-400 focus:outline-none"
           />
 
           <ul
-            id="currency-listbox"
+            id={listboxId}
             role="listbox"
-            className={`scrollbar absolute left-0 z-10 m-0 flex max-h-80  flex-col items-center overflow-y-auto rounded-b-lg bg-[#1b1d24] px-2 pt-2 pb-4 shadow-xl border-t-0 border  border-zinc-700 w-full`}
+            className="scrollbar absolute left-0 z-10 m-0 flex max-h-80 w-full flex-col items-center overflow-y-auto rounded-b-lg border border-t-0 border-zinc-700 bg-[#1b1d24] px-2 pt-2 pb-4 shadow-xl"
           >
             {itemsP.length === 0 && itemsO.length === 0 && (
               <li className="flex w-full items-center justify-between border-b border-gray-700 px-4 py-2 uppercase text-gray-400">
@@ -156,7 +169,7 @@ export default function CurrencySelect({
               <>
                 <li className="flex w-full justify-between border-b border-gray-700 px-4 py-2 uppercase text-gray-400">
                   <span>Popular</span>
-                  <span>3</span>
+                  <span>{itemsP.length}</span>
                 </li>
 
                 <CurrencyList
@@ -176,7 +189,7 @@ export default function CurrencySelect({
               <>
                 <li className="flex w-full justify-between border-b border-gray-700 px-4 py-2 uppercase text-gray-400">
                   <span>Other currencies</span>
-                  <span>{165}</span>
+                  <span>{itemsO.length}</span>
                 </li>
 
                 <CurrencyList

@@ -54,3 +54,23 @@ export type todayRates = {
   rate: number;
   previous: number;
 };
+export type Pairs = {
+  base: string;
+  quote: string;
+}[];
+
+export type LogsItems = {
+  base: string;
+  quote: string;
+  amount: number;
+  rate: number;
+  date: Date;
+}[];
+
+export type LogItem = {
+  base: string;
+  quote: string;
+  amount: number;
+  rate: number;
+  date: Date;
+};

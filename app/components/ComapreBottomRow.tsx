@@ -1,22 +1,41 @@
+import type { Dispatch, SetStateAction } from "react";
 import { StarIcon } from "@heroicons/react/24/solid";
 import { StarIcon as StarOutline } from "@heroicons/react/24/outline";
+import { Pairs } from "../types";
 type CompareRowProps = {
   flag: string;
   code: string;
   name: string;
   amount: number;
   choosenRate: number;
-  favorite: boolean;
+  isFavorite: boolean;
+  setFavorites: Dispatch<SetStateAction<Pairs>>;
+  selected: string;
 };
 
-export function CompareRow({
+export function CompareBottomRow({
   flag,
   code,
   name,
   choosenRate,
-  favorite,
+  isFavorite,
   amount,
+  setFavorites,
+  selected,
 }: CompareRowProps) {
+  const toggleFavorite = (currency: string) => {
+    setFavorites((prev) => {
+      const exists = prev.some(
+        ({ base, quote }) => base === selected && quote === currency,
+      );
+
+      return exists
+        ? prev.filter(
+            ({ base, quote }) => !(base === selected && quote === currency),
+          )
+        : [...prev, { base: selected, quote: currency }];
+    });
+  };
   return (
     <div className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-[#1e1e1f] sm:px-5 px-1 py-4 transition hover:border-zinc-700">
       {/* Left */}
@@ -52,13 +71,15 @@ export function CompareRow({
         </div>
 
         <button
-          className={`flex h-11 w-11 items-center justify-center rounded-xl border transition ${
-            favorite
+          type="button"
+          onClick={() => toggleFavorite(code)}
+          className={`flex hover:cursor-pointer h-11 w-11 items-center justify-center rounded-xl border transition ${
+            isFavorite
               ? "border-lime-400 text-lime-400"
               : "border-zinc-700 text-zinc-500 hover:border-zinc-500"
           }`}
         >
-          {favorite ? (
+          {isFavorite ? (
             <StarIcon className="h-5 w-5" />
           ) : (
             <StarOutline className="h-5 w-5" />

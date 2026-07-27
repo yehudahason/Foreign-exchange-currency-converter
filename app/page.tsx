@@ -1,8 +1,16 @@
 "use client";
 import Image from "next/image";
 import { useMemo, useState } from "react";
+import { useLocalStorage } from "./utils/useLocalStorage";
 import Chart from "./components/Chart";
-import type { ExchangeRate, Rates, ChartRange, Changes } from "./types";
+import type {
+  ExchangeRate,
+  Rates,
+  ChartRange,
+  Changes,
+  Pairs,
+  LogsItems,
+} from "./types";
 import { useQuery } from "@tanstack/react-query";
 import { compareRate } from "./fetchMethods/compareRates";
 
@@ -16,6 +24,7 @@ import Logs from "./components/Logs";
 import TopCompareBar from "./components/TopCompareBar";
 import { formatBerlinTime } from "./utils/formatBerlinTime";
 import CompareBottom from "./components/CompareBottom";
+import Footer from "./components/Footer";
 
 export default function Home() {
   const [selected, setSelected] = useState<string>("USD");
@@ -23,6 +32,12 @@ export default function Home() {
   const [time, setTime] = useState<ChartRange>("1W");
   const [money, setMoney] = useState<number>(1);
   const [active, setActive] = useState("history");
+
+  const [favorites, setFavorites] = useLocalStorage<Pairs>("favorites", [
+    { base: "USD", quote: "EUR" },
+  ]);
+
+  const [logs, setLogs] = useLocalStorage<LogsItems>("logs", []);
   const rate = useMemo(
     () => ({ base: selected, quotes: selected2, time }) as Rates,
     [selected, selected2, time],
@@ -118,12 +133,26 @@ export default function Home() {
           rate={rate}
           money={money}
           setMoney={setMoney}
+          favorites={favorites}
+          setFavorites={setFavorites}
+          setLogs={setLogs}
         />
 
-        <NavBar setActive={setActive} active={active} />
+        <NavBar
+          logs={logs}
+          setActive={setActive}
+          active={active}
+          favorites={favorites}
+        />
 
-        {active === "history" && (
-          <>
+        <>
+          <div
+            className="w-full flex items-center-center flex-col"
+            id="history-panel"
+            role="tabpanel"
+            aria-labelledby="history-tab"
+            hidden={active !== "history"}
+          >
             <ChangeBar rate={rate} setTime={setTime} changes={changes} />
             <div className="bg-neutral-900 rounded-3xl border h-fit mx-auto max-w-6xl  w-full border-zinc-800  sm:p-5 p-3 shadow-xl text-amber-200">
               <div className="flex justify-between">
@@ -142,7 +171,8 @@ export default function Home() {
                   {" "}
                   <Image
                     src="/spinner.png"
-                    alt="loading"
+                    alt=""
+                    aria-hidden="true"
                     width={160}
                     height={160}
                   />
@@ -152,12 +182,46 @@ export default function Home() {
               )}
               {ratesError ? ratesError?.message : ""}
             </div>
-          </>
-        )}
-        {active === "compare" && <CompareBottom money={money} rate={rate} />}
-        {active === "favorites" && <Favorite money={money} rate={rate} />}
-        {active === "log" && <Logs money={money} rate={rate} />}
+          </div>
+        </>
+
+        <div
+          className="w-full flex justify-center"
+          id="compare-panel"
+          role="tabpanel"
+          aria-labelledby="compare-tab"
+          hidden={active !== "compare"}
+        >
+          <CompareBottom
+            setFavorites={setFavorites}
+            money={money}
+            rate={rate}
+            favorites={favorites}
+            selected={selected}
+          />
+        </div>
+
+        <div
+          className="w-full flex justify-center"
+          id="favorites-panel"
+          role="tabpanel"
+          aria-labelledby="favorites-tab"
+          hidden={active !== "favorites"}
+        >
+          <Favorite setFavorites={setFavorites} favorites={favorites} />
+        </div>
+
+        <div
+          className="w-full flex justify-center"
+          id="log-panel"
+          role="tabpanel"
+          aria-labelledby="log-tab"
+          hidden={active !== "log"}
+        >
+          <Logs logs={logs ?? []} setLogs={setLogs} />
+        </div>
       </main>
+      <Footer />
     </>
   );
 }
