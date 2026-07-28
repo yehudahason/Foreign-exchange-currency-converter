@@ -1,4 +1,4 @@
-import { useState, useEffect, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { FavoriteRow } from "./FavoriteRow";
 import { ExchangeRate, Pairs } from "../types";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +15,7 @@ export default function Favorite({
     data: pairs = [],
     isLoading,
     error,
+    isError,
   } = useQuery({
     queryKey: ["favorite-pairs", favorites],
     queryFn: async (): Promise<ExchangeRate[][]> => {
@@ -61,12 +62,15 @@ export default function Favorite({
     return <div>Loading...</div>;
   }
 
-  if (error) {
-    return <div>Something went wrong.</div>;
+  if (isError) {
+    console.log(error.message);
+    return (
+      <p role="alert"> Failed to load exchange rates. Please try again.</p>
+    );
   }
 
   return (
-    <section className="rounded-3xl w-full max-w-6xl border border-zinc-800 bg-[#151515] sm:p-6 p-2">
+    <section className="rounded-3xl min-h-[11rem] w-full max-w-6xl border border-zinc-800 bg-[#151515] sm:p-6 p-2">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <h2 className="flex flex-col gap-2 sm:flex-row">
@@ -80,19 +84,24 @@ export default function Favorite({
         </span>
       </div>
 
-      <div className="space-y-4">
+      <ul aria-label="List of all favorites" className="space-y-4">
         {pairs?.map((item) => (
           <FavoriteRow
             key={item.quote + item.base}
-            base={item.base}
-            quote={item.quote}
+            fbase={item.base}
+            fquote={item.quote}
             setFavorites={setFavorites}
             choosenRate={item.rate}
             percentChange={item.percentChange}
             isFavorite={true}
           />
         ))}
-      </div>
+        {pairs.length === 0 && (
+          <h3 className="uppercase text-center text-preset-2-bold text-neutral-100">
+            No favorite yet
+          </h3>
+        )}
+      </ul>
     </section>
   );
 }
