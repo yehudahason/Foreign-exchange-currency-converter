@@ -51,7 +51,10 @@ export default function Home() {
   ]);
   //Sync search params
   const [logs, setLogs] = useLocalStorage<LogsItems>("logs", []);
-
+  const [dark, SetDark] = useState<boolean>(true);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
   //Sync Params with URL
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -77,7 +80,7 @@ export default function Home() {
   const {
     data,
     isPending: ratesLoading,
-    error: ratesError,
+    isError: isRatesError,
   } = useQuery({
     queryKey: ["rates", rate],
     queryFn: () => compareRate(rate.time, rate),
@@ -156,8 +159,10 @@ export default function Home() {
         isError={isError}
         error={error}
         todayrates={todayrates ?? []}
+        setDark={SetDark}
+        dark={dark}
       />
-      <main className="bg-neutral-900 relative min-h-screen flex flex-col items-center w-full mx-auto gap-4 sm:p-6 px-2 py-6">
+      <main className="  dark:bg-neutral-900 bg-bg relative min-h-screen flex flex-col items-center w-full mx-auto gap-4 sm:p-6 px-2 py-6">
         <TopCompareBar
           selected={selected}
           setSelected={setSelected}
@@ -171,6 +176,7 @@ export default function Home() {
           favorites={favorites}
           setFavorites={setFavorites}
           setLogs={setLogs}
+          isRatesError={isRatesError}
         />
 
         <NavBar
@@ -189,13 +195,13 @@ export default function Home() {
             hidden={active !== "history"}
           >
             <ChangeBar rate={rate} setTime={setTime} changes={changes} />
-            <div className="bg-neutral-900 rounded-3xl border h-fit mx-auto max-w-6xl  w-full border-zinc-800  sm:p-5 p-3 shadow-xl text-amber-200">
+            <div className="dark:bg-neutral-900 bg-surface rounded-3xl  h-fit mx-auto max-w-6xl  w-full border border-gray-300 dark:border-gray-800  sm:p-5 p-3 shadow-xl text-text dark:text-amber-200">
               <div className="flex justify-between">
-                <h2 className="text-preset-3-medium  tracking-wider text-white">
+                <h2 className="text-preset-3-medium  tracking-wider text-text dark:text-white">
                   {rate.base}/{rate.quotes}
                 </h2>
 
-                <div className="text-zinc-300 ml-4 text-preset-5 flex  gap-3 items-center">
+                <div className="dark:text-zinc-300 text-text ml-4 text-preset-5 flex  gap-3 items-center">
                   {changes.last}
                   <div className="size-1 rounded-full bg-zinc-300" />
                   {formatted}
@@ -213,9 +219,16 @@ export default function Home() {
                   />
                 </span>
               ) : (
-                <Chart ticks={ticks} data={rates ?? []} range={rate.time} />
+                <Chart
+                  dark={dark}
+                  ticks={ticks}
+                  data={rates ?? []}
+                  range={rate.time}
+                />
               )}
-              {ratesError ? ratesError?.message : ""}
+              {isRatesError && (
+                <p className="text-center">Could not fetch try again later..</p>
+              )}
             </div>
           </div>
         </>
@@ -253,7 +266,7 @@ export default function Home() {
           aria-labelledby="log-tab"
           hidden={active !== "log"}
         >
-          <Logs logs={logs ?? []} setLogs={setLogs} />
+          <Logs dark={dark} logs={logs ?? []} setLogs={setLogs} />
         </div>
       </main>
       <Footer />

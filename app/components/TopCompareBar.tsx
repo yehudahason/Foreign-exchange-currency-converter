@@ -21,6 +21,7 @@ type TopCompareBarProps = {
   favorites: Pairs;
   setFavorites: Dispatch<SetStateAction<Pairs>>;
   setLogs: Dispatch<SetStateAction<LogsItems>>;
+  isRatesError: boolean;
 };
 
 export default function TopCompareBar({
@@ -36,12 +37,29 @@ export default function TopCompareBar({
   favorites,
   setFavorites,
   setLogs,
+  isRatesError,
 }: TopCompareBarProps) {
   //Switch currencies
   function handleSwitch() {
     const [a, b] = [selected, selected2];
     setSelected(b);
     setSelected2(a);
+  }
+
+  function handleLogs() {
+    //If not fetched yet return
+    if (changes.last === 0) return;
+
+    setLogs((prev) => [
+      ...prev,
+      {
+        base: selected,
+        quote: selected2,
+        amount: money,
+        rate: money * changes.last,
+        date: new Date(),
+      },
+    ]);
   }
   const toggleFavorite = () => {
     setFavorites((prev) => {
@@ -61,18 +79,23 @@ export default function TopCompareBar({
   );
   return (
     <section className="max-w-6xl mx-auto w-full">
-      <h2 className="mb-6 text-preset-2 text-neutral-50 uppercase tracking-widest">
+      <h1 className="mb-3 text-preset-2 dark:text-neutral-50 text-text uppercase tracking-widest">
         Check the Rate
-      </h2>
+      </h1>
+      <p className="pb-2 text-center text-preset-3-bold dark:text-green-50 text-text">{`${isRatesError ? "Could not fetch try again later.." : ""}`}</p>
 
-      <div className="rounded-3xl w-full bg-zinc-900 sm:px-4 py-4 px-2 shadow-2xl">
+      <div className="rounded-3xl w-full border border-gray-300 dark:border-gray-800 bg-surface  dark:bg-zinc-900 sm:px-4 py-4 px-2 shadow-lg">
         {/* Top */}
         <div className="md:grid md:grid-cols-18 flex items-center md:place-items-center flex-col gap-6">
           {/* Send */}
-          <div className="col-span-8 w-full rounded-2xl border border-zinc-700 bg-neutral-600  sm:px-6 px-2 py-3">
+          <div
+            className="col-span-8 w-full rounded-2xl border 
+          
+          dark:border-zinc-700 border-gray-300 dark:bg-neutral-600 bg-surface-2 sm:px-6 px-2 py-3"
+          >
             <label
               htmlFor="send-amount"
-              className="mb-3 block text-preset-4 uppercase tracking-[0.3em] text-zinc-300"
+              className="mb-3 block text-preset-4 uppercase tracking-[0.3em] dark:text-zinc-300 text-text"
             >
               Send
             </label>
@@ -82,7 +105,7 @@ export default function TopCompareBar({
                 id="send-amount"
                 type="number"
                 value={money}
-                className="min-w-0 no-spinner overflow-hidden text-ellipsis whitespace-nowrap  text-preset-2-bold text-white outline-none"
+                className="min-w-0 no-spinner overflow-hidden text-ellipsis whitespace-nowrap  text-preset-2-bold text-text dark:text-white outline-none"
                 onChange={(e) => setMoney(+e.target.value)}
               />
 
@@ -100,7 +123,10 @@ export default function TopCompareBar({
 
           {/* Swap */}
           <button
-            className="flex col-span-2 h-14 w-14 items-center justify-center rounded-xl border border-zinc-700 bg-neutral-600 text-3xl text-white cursor-pointer md:rotate-0 rotate-90"
+            className="flex col-span-2 h-14 w-14 items-center justify-center rounded-xl border
+             border-gray-300 
+             
+             dark:border-zinc-700 dark:bg-neutral-600 bg-surface-2 text-3xl text-text dark:text-white cursor-pointer md:rotate-0 rotate-90"
             type="button"
             onClick={handleSwitch}
             aria-label="Swap currencies"
@@ -109,10 +135,14 @@ export default function TopCompareBar({
           </button>
 
           {/* Receive */}
-          <div className="md:col-span-8  w-full rounded-2xl border border-zinc-700 bg-neutral-600 sm:px-6 px-2 py-3">
+          <div
+            className="md:col-span-8  w-full rounded-2xl border 
+          
+          dark:border-zinc-700 border-gray-300 dark:bg-neutral-600 bg-surface-2 sm:px-6 px-2 py-3"
+          >
             <label
               htmlFor="receive-amount"
-              className="mb-3 block text-preset-4 uppercase tracking-[0.3em] text-zinc-300"
+              className="mb-3 block text-preset-4 uppercase tracking-[0.3em]text-text  dark:text-zinc-300"
             >
               Receive
             </label>
@@ -139,7 +169,7 @@ export default function TopCompareBar({
                   aria-live="polite"
                   aria-atomic="true"
                   aria-label={`${money} ${selected} equals ${(changes.last * money).toFixed(2)} ${selected2}`}
-                  className=" flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap  text-preset-2-bold text-lime-400"
+                  className=" flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap  text-preset-2-bold text-lime-700 dark:text-lime-400"
                 >
                   {(changes.last * money).toFixed(2)}
                 </output>
@@ -164,7 +194,7 @@ export default function TopCompareBar({
         {/* Bottom */}
         <div className="flex items-center sm:flex-row flex-col gap-3 justify-between">
           <p
-            className="text-preset-2 text-zinc-300"
+            className="text-preset-2 text-text dark:text-zinc-300"
             aria-label={`Current exchange rate: 1 ${rate.base} equals ${changes.last} ${rate.quotes}`}
           >
             1 {rate.base} = {changes.last} {rate.quotes}
@@ -195,19 +225,8 @@ export default function TopCompareBar({
 
             <button
               type="button"
-              onClick={() => {
-                setLogs((prev) => [
-                  ...prev,
-                  {
-                    base: selected,
-                    quote: selected2,
-                    amount: money,
-                    rate: money * changes.last,
-                    date: new Date(),
-                  },
-                ]);
-              }}
-              className="cursor-pointer rounded-lg outline-0 focus:outline-2  focus:outline-amber-200 border border-lime-400 sm:p-3 font-semibold p-2 uppercase tracking-wider text-preset-5-medium text-white"
+              onClick={handleLogs}
+              className="cursor-pointer rounded-lg outline-0 focus:outline-2  focus:outline-amber-200 border border-lime-400 sm:p-3 font-semibold p-2 uppercase tracking-wider text-preset-5-medium dark:bg-neutral-800 bg-surface-2 text-text dark:text-white"
             >
               Log Conversion
             </button>
