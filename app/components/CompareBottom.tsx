@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 
-import { CompareBottomRow } from "./ComapreBottomRow";
+import { CompareBottomRow } from "./CompareBottomRow";
 import { COMPARE_CURRENCIES } from "../data";
 import { Pairs, Rates } from "../types";
 import { useBaseRates } from "../fetchMethods/useBaseRates";
@@ -39,14 +39,12 @@ export default function CompareBottom({
       };
     },
   );
-  if (isPending) {
-    return <p role="status">Loading exchange rates…</p>;
-  }
-
   if (isError) {
     console.log(error.message);
     return (
-      <p role="alert"> Failed to load exchange rates. Please try again.</p>
+      <p className="text-amber-700 py-4" role="alert">
+        Failed to load exchange rates. Please try again.
+      </p>
     );
   }
 
@@ -72,6 +70,12 @@ export default function CompareBottom({
       </div>
 
       <ul className="space-y-4" aria-label="List of Top Currenicies">
+        {isPending && (
+          <div className="h-[10rem] flex items-center justify-center flex-col">
+            {" "}
+            <div className=" animate-fade text-amber-500">Loading Rates..</div>
+          </div>
+        )}
         {currencies.map((currency) => (
           <li key={currency.code}>
             <CompareBottomRow

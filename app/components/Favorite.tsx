@@ -1,7 +1,11 @@
-import { type Dispatch, type SetStateAction } from "react";
+import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { FavoriteRow } from "./FavoriteRow";
 import { ExchangeRate, Pairs } from "../types";
 import { useQuery } from "@tanstack/react-query";
+import { useToday } from "../utils/useToday";
+import { useMemo } from "react";
+import { fetchFavoritePairs } from "../fetchMethods/fetchFavoritesPairs";
+import { mapFavoritePairs } from "../utils/mapFavoritePairs";
 
 type CompareListProps = {
   favorites: Pairs;
@@ -11,61 +15,46 @@ export default function Favorite({
   favorites,
   setFavorites,
 }: CompareListProps) {
+  const today = useToday();
+  const favoritesKey = useMemo(
+    () =>
+      favorites
+        .map(({ base, quote }) => `${base}-${quote}`)
+        .sort()
+        .join(","),
+    [favorites],
+  );
+
   const {
+    status,
+    fetchStatus,
+    dataUpdatedAt,
     data: pairs = [],
-    isLoading,
+    isPending,
     error,
     isError,
   } = useQuery({
-    queryKey: ["favorite-pairs", favorites],
-    queryFn: async (): Promise<ExchangeRate[][]> => {
-      const today = new Date();
-      today.setDate(today.getDate() - 7);
-
-      const from = today.toISOString().split("T")[0]; // YYYY-MM-DD
-
-      return Promise.all(
-        favorites.map(async ({ base, quote }) => {
-          const res = await fetch(
-            `https://api.frankfurter.dev/v2/rates?from=${from}&base=${base}&quotes=${quote}`,
-          );
-
-          if (!res.ok) {
-            throw new Error(`Failed to fetch ${base}/${quote}`);
-          }
-
-          return res.json();
-        }),
-      );
+    queryKey: ["favorite-pairs", today, favoritesKey],
+    queryFn: () => {
+      console.log("QUERY FN");
+      return fetchFavoritePairs(favorites);
     },
     enabled: favorites.length > 0,
-    select: (pairs) =>
-      pairs
-        .filter((history) => history.length >= 2)
-        .map((history) => {
-          const first = history[history.length - 2];
-          const last = history[history.length - 1];
-
-          return {
-            base: last.base,
-            quote: last.quote,
-            rate: last.rate,
-            percentChange:
-              first.rate !== 0
-                ? ((last.rate - first.rate) / first.rate) * 100
-                : 0,
-          };
-        }),
+    select: mapFavoritePairs,
   });
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
+  console.log(status);
+  console.log(fetchStatus);
+  console.log(dataUpdatedAt);
+  useEffect(() => {
+    console.log(favorites, "-\n", favoritesKey);
+  }, [favorites, favoritesKey]);
 
   if (isError) {
     console.log(error.message);
     return (
-      <p role="alert"> Failed to load exchange rates. Please try again.</p>
+      <p className="text-amber-700 py-4" role="alert">
+        Failed to load exchange rates. Please try again.
+      </p>
     );
   }
 
@@ -85,6 +74,12 @@ export default function Favorite({
       </div>
 
       <ul aria-label="List of all Choosen favorites" className="space-y-4">
+        {isPending && favorites.length > 0 && (
+          <div className="h-[10rem] flex items-center justify-center flex-col">
+            {" "}
+            <div className=" animate-fade text-amber-500">Loading Rates..</div>
+          </div>
+        )}
         {pairs?.map((item) => (
           <FavoriteRow
             key={item.quote + item.base}
@@ -97,9 +92,15 @@ export default function Favorite({
           />
         ))}
         {pairs.length === 0 && (
-          <h3 className="uppercase text-center text-preset-2-bold dark:text-neutral-100 text-text">
-            No favorite yet
-          </h3>
+          <li className="flex flex-col items-center gap-4">
+            <h3 className=" text-center text-preset-3-medium dark:text-neutral-100 text-text">
+              No pinned pairs yet
+            </h3>
+            <p className="max-w-[28rem] text-center text-preset-4 dark:text-gray-400 text-gray-700">
+              Pin a pair to track its rate here. Tap the star icon on any
+              conversion or comparison row.
+            </p>
+          </li>
         )}
       </ul>
     </section>
