@@ -1,6 +1,6 @@
 # Frontend Mentor - FX Checker
 
-![Design preview for the FX Checker coding challenge](./preview.jpg)
+![Screenshot](./screen.png)
 
 This is a solution to the [FX Checker challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/foreign-exchange-currency-converter). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
