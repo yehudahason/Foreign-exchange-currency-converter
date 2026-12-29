@@ -62,7 +62,7 @@ export default function Home() {
     params.set("quoteRate", selected2);
     params.set("amount", money.toString());
 
-    router.replace(`?${params.toString()}`);
+    router.replace(`?${params.toString()}`, { scroll: false });
   }, [selected, selected2, money, router]);
   // Rate to Calculate
   const rate = useMemo(
@@ -152,7 +152,8 @@ export default function Home() {
   };
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div role="status">Loading...</div>}>
+      <a href="#main-content" className="skip-link">Skip to currency converter</a>
       <Header
         reset={reset}
         isPending={isPending}
@@ -162,7 +163,7 @@ export default function Home() {
         setDark={SetDark}
         dark={dark}
       />
-      <main className="  dark:bg-neutral-900 bg-bg relative min-h-screen flex flex-col items-center w-full mx-auto gap-4 sm:p-6 px-2 py-6">
+      <main id="main-content" tabIndex={-1} className="  dark:bg-neutral-900 bg-bg relative min-h-screen flex flex-col items-center w-full mx-auto gap-4 sm:p-6 px-2 py-6">
         <TopCompareBar
           selected={selected}
           setSelected={setSelected}
@@ -191,10 +192,11 @@ export default function Home() {
             className="w-full flex items-center-center flex-col"
             id="history-panel"
             role="tabpanel"
+            tabIndex={0}
             aria-labelledby="history-tab"
             hidden={active !== "history"}
           >
-            <ChangeBar rate={rate} setTime={setTime} changes={changes} />
+            <ChangeBar rate={rate} setTime={setTime} changes={changes} unavailable={ratesLoading || isRatesError || !rates.length} />
             <div className="dark:bg-neutral-900 bg-surface rounded-3xl  h-fit mx-auto max-w-6xl  w-full border border-gray-300 dark:border-gray-800  sm:p-5 p-3 shadow-xl text-text dark:text-amber-200">
               <div className="flex justify-between">
                 <h2 className="text-preset-3-medium  tracking-wider text-text dark:text-white">
@@ -202,13 +204,13 @@ export default function Home() {
                 </h2>
 
                 <div className="dark:text-zinc-300 text-text ml-4 text-preset-5 flex  gap-3 items-center">
-                  {changes.last}
+                  {ratesLoading || isRatesError || !rates.length ? "Unavailable" : changes.last}
                   <div className="size-1 rounded-full bg-zinc-300" />
                   {formatted}
                 </div>
               </div>
               {ratesLoading ? (
-                <span className="flex animate-spin h-[20rem] flex-col items-center-safe justify-center">
+                <span role="status" className="flex h-[20rem] flex-col items-center-safe justify-center">
                   {" "}
                   <Image
                     src="/spinner.png"
@@ -216,18 +218,33 @@ export default function Home() {
                     aria-hidden="true"
                     width={160}
                     height={160}
+                    className="animate-spin"
                   />
+                  <span className="sr-only">Loading historical exchange rates</span>
                 </span>
+              ) : isRatesError ? (
+                <p className="text-center">Historical rates could not be loaded.</p>
+              ) : rates.length === 0 ? (
+                <p role="status" className="text-center">No historical exchange rates available.</p>
               ) : (
-                <Chart
-                  dark={dark}
-                  ticks={ticks}
-                  data={rates ?? []}
-                  range={rate.time}
-                />
-              )}
-              {isRatesError && (
-                <p className="text-center">Could not fetch try again later..</p>
+                <>
+                  <Chart dark={dark} ticks={ticks} data={rates} range={rate.time} />
+                  <details className="mt-3 text-text dark:text-neutral-200">
+                    <summary className="cursor-pointer w-fit underline text-preset-4">View chart data</summary>
+                    <table className="w-full mt-3 text-left text-preset-4">
+                      <caption className="sr-only">Historical exchange rates: {rate.base} to {rate.quotes}, {rate.time}</caption>
+                      <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Rate</th></tr></thead>
+                      <tbody>
+                        {rates.map((item: ExchangeRate) => (
+                          <tr key={item.date}>
+                            <th scope="row" className="font-normal py-1"><time dateTime={item.date}>{item.date}</time></th>
+                            <td>{item.rate}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
+                </>
               )}
             </div>
           </div>
@@ -237,6 +254,7 @@ export default function Home() {
           className="w-full flex justify-center"
           id="compare-panel"
           role="tabpanel"
+            tabIndex={0}
           aria-labelledby="compare-tab"
           hidden={active !== "compare"}
         >
@@ -253,6 +271,7 @@ export default function Home() {
           className="w-full flex justify-center"
           id="favorites-panel"
           role="tabpanel"
+            tabIndex={0}
           aria-labelledby="favorites-tab"
           hidden={active !== "favorites"}
         >
@@ -263,6 +282,7 @@ export default function Home() {
           className="w-full flex justify-center"
           id="log-panel"
           role="tabpanel"
+            tabIndex={0}
           aria-labelledby="log-tab"
           hidden={active !== "log"}
         >

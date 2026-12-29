@@ -56,9 +56,19 @@ export function useLocalStorage<T>(
       if (typeof window === "undefined") return;
 
       try {
+        let previous = initialValue;
+        if (typeof updater === "function") {
+          // Read the latest stored value, not a potentially stale render snapshot.
+          try {
+            previous = JSON.parse(getSnapshot()) as T;
+          } catch {
+            // Invalid stored JSON falls back to the initial value.
+          }
+        }
+
         const nextValue =
           typeof updater === "function"
-            ? (updater as (prev: T) => T)(value)
+            ? (updater as (prev: T) => T)(previous)
             : updater;
 
         localStorage.setItem(key, JSON.stringify(nextValue));
@@ -67,7 +77,7 @@ export function useLocalStorage<T>(
         console.error(`Error writing "${key}" to localStorage:`, error);
       }
     },
-    [key, value],
+    [key, getSnapshot, initialValue],
   );
 
   return [value, setValue];

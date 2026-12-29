@@ -225,3 +225,95 @@ body {
   margin: 0 0.5rem;
   opacity: 0.6;
 }
+
+/* Keyboard focus stays visible on both themes, including icon-only controls. */
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.dark :focus-visible,
+.currency-popup :focus-visible {
+  outline-color: #fbbf24;
+}
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem;
+  color: #111;
+  background: #fff;
+  border-radius: 0.5rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.market-ticker:focus-within {
+  overflow-x: auto;
+}
+
+.market-ticker:focus-within .animate-marquee {
+  animation: none;
+  transform: none;
+}
+
+.attribution {
+  color: #5f4530;
+}
+
+.attribution a {
+  color: #9a3412;
+  text-decoration: underline;
+}
+
+.dark .attribution {
+  color: #e0c4a6;
+}
+
+.dark .attribution a {
+  color: #fdba74;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-spin,
+  .animate-fade {
+    animation: none !important;
+  }
+
+  .market-ticker {
+    overflow-x: auto;
+  }
+
+  .transition {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible,
+  .dark :focus-visible,
+  .currency-popup :focus-visible {
+    outline-color: Highlight;
+  }
+
+  [role="tab"][aria-selected="true"],
+  button[aria-pressed="true"],
+  [role="option"][aria-selected="true"] {
+    border: 2px solid Highlight;
+  }
+
+  [role="option"][data-highlighted="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

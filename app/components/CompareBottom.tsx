@@ -28,12 +28,12 @@ export default function CompareBottom({
   let currencies = Object.entries(COMPARE_CURRENCIES).map(
     ([code, currency]) => {
       const choosenRate =
-        comparerates?.find((item) => item.currency === code)?.rate ?? 0;
+        comparerates?.find((item) => item.currency === code)?.rate;
 
       return {
         code,
         name: currency.country,
-        amount: money * choosenRate,
+        amount: choosenRate === undefined ? undefined : money * choosenRate,
         choosenRate,
         flag: currency.flag,
       };
@@ -42,7 +42,7 @@ export default function CompareBottom({
   if (isError) {
     console.log(error.message);
     return (
-      <p className="text-amber-700 py-4" role="alert">
+      <p className="text-amber-800 dark:text-amber-300 py-4" role="alert">
         Failed to load exchange rates. Please try again.
       </p>
     );
@@ -55,7 +55,7 @@ export default function CompareBottom({
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <h2 className="flex flex-col gap-2 sm:flex-row">
-          <span className=" sm:text-preset-4 px-2 text-preset-5 uppercase tracking-[0.3em] dark:text-zinc-500 text-text-secondary">
+          <span className=" sm:text-preset-4 px-2 text-preset-5 uppercase tracking-[0.3em] dark:text-zinc-400 text-text-secondary">
             Multi-Currency{" "}
           </span>
 
@@ -64,23 +64,19 @@ export default function CompareBottom({
           </span>
         </h2>
 
-        <span className="text-preset-5 uppercase tracking-[0.25em] dark:text-zinc-500 text-text-secondary">
+        <span className="text-preset-5 uppercase tracking-[0.25em] dark:text-zinc-400 text-text-secondary">
           {currencies.length} Pairs
         </span>
       </div>
 
+      {isPending && <p role="status" className="py-4 text-text dark:text-neutral-200">Loading comparison rates…</p>}
       <ul className="space-y-4" aria-label="List of Top Currenicies">
-        {isPending && (
-          <div className="h-[10rem] flex items-center justify-center flex-col">
-            {" "}
-            <div className=" animate-fade text-amber-500">Loading Rates..</div>
-          </div>
-        )}
         {currencies.map((currency) => (
           <li key={currency.code}>
             <CompareBottomRow
               setFavorites={setFavorites}
               {...currency}
+              loading={isPending}
               isFavorite={favorites.some(
                 ({ base, quote }) =>
                   base === selected && quote === currency.code,

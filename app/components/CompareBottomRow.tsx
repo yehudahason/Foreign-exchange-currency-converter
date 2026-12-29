@@ -6,8 +6,9 @@ type CompareRowProps = {
   flag: string;
   code: string;
   name: string;
-  amount: number;
-  choosenRate: number;
+  amount?: number;
+  choosenRate?: number;
+  loading: boolean;
   isFavorite: boolean;
   setFavorites: Dispatch<SetStateAction<Pairs>>;
   selected: string;
@@ -20,6 +21,7 @@ export function CompareBottomRow({
   choosenRate,
   isFavorite,
   amount,
+  loading,
   setFavorites,
   selected,
 }: CompareRowProps) {
@@ -54,7 +56,7 @@ export function CompareBottomRow({
             {code}
           </h3>
 
-          <p className=" text-preset-5 overflow-hidden tracking-wide dark:text-zinc-500 text-text-secondary">
+          <p className=" text-preset-5 overflow-hidden tracking-wide dark:text-zinc-400 text-text-secondary">
             {name}
           </p>
         </div>
@@ -63,33 +65,33 @@ export function CompareBottomRow({
       {/* Right */}
       <div className="flex items-center sm:gap-6 gap-1">
         <div className="text-right">
+          {amount === undefined || choosenRate === undefined ? (
+            <p className="text-text-secondary dark:text-zinc-400">{loading ? "Loading…" : "Rate unavailable"}</p>
+          ) : (<>
           <div className="mt-1 break-all text-preset-3 text-text dark:text-white">
-            {amount.toFixed(2)}
+            <span className="sr-only">Receive {code}: </span>{amount.toFixed(2)}
           </div>
-          <div className="mt-2 text-sm text-text-secondary dark:text-zinc-500">
-            @ {choosenRate.toFixed(2)}
+          <div className="mt-2 text-sm text-text-secondary dark:text-zinc-400">
+            <span className="sr-only">Rate per {selected}: </span><span aria-hidden="true">@ </span>{choosenRate.toFixed(2)}
           </div>
+          </>)}
         </div>
 
         <button
           type="button"
           aria-pressed={isFavorite}
-          aria-label={
-            isFavorite
-              ? `Remove ${selected} to ${code} from favorites`
-              : `Add ${selected} to ${code} to favorites`
-          }
+          aria-label={`Favorite ${selected} to ${code}`}
           onClick={() => toggleFavorite(code)}
           className={` focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e1e1f] flex hover:cursor-pointer h-11 w-11 items-center justify-center rounded-xl border transition ${
             isFavorite
-              ? "border-lime-400 text-lime-400"
-              : "border-zinc-700 text-zinc-500 hover:border-zinc-500"
+              ? "border-lime-700 text-lime-700 dark:border-lime-400 dark:text-lime-400"
+              : "border-zinc-500 text-zinc-600 dark:text-zinc-400 hover:border-zinc-500"
           }`}
         >
           {isFavorite ? (
-            <StarIcon className="h-5 w-5" />
+            <StarIcon aria-hidden="true" className="h-5 w-5" />
           ) : (
-            <StarOutline className="h-5 w-5" />
+            <StarOutline aria-hidden="true" className="h-5 w-5" />
           )}
         </button>
       </div>

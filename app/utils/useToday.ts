@@ -6,17 +6,22 @@ export function useToday() {
   );
 
   useEffect(() => {
-    const now = new Date();
-    const nextMidnight = new Date(now);
+    let timeout: ReturnType<typeof setTimeout>;
 
-    nextMidnight.setHours(24, 0, 0, 0);
+    const scheduleRefresh = () => {
+      const now = new Date();
+      const nextMidnight = new Date(now);
+      nextMidnight.setUTCHours(24, 0, 0, 0);
 
-    const timeout = setTimeout(() => {
-      setToday(new Date().toISOString().split("T")[0]);
-    }, nextMidnight.getTime() - now.getTime());
+      timeout = setTimeout(() => {
+        setToday(new Date().toISOString().split("T")[0]);
+        scheduleRefresh();
+      }, nextMidnight.getTime() - now.getTime());
+    };
 
+    scheduleRefresh();
     return () => clearTimeout(timeout);
-  }, [today]);
+  }, []);
 
   return today;
 }

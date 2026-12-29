@@ -15,13 +15,14 @@ function CustomTooltip({ active, payload }: TooltipProps) {
   const { date, base, quote, rate } = payload[0].payload;
 
   return (
-    <div className="rounded-xl border border-gray-400 bg-gray-800  shadow-lg p-3">
+    <div role="status" aria-atomic="true" className="rounded-xl border border-gray-400 bg-gray-800  shadow-lg p-3">
       <p className="text-sm text-gray-50">
         {new Date(date).toLocaleDateString("en-US", {
           weekday: "short",
           month: "long",
           day: "numeric",
           year: "numeric",
+          timeZone: "UTC",
         })}
       </p>
 
@@ -69,6 +70,9 @@ export default function Chart({ dark, data, range, ticks }: ChartProps) {
     <div className="h-[20rem] w-full rounded-xl bg-surface dark:bg-neutral-900 p-0 shadow">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
+          accessibilityLayer
+          title={`Historical exchange rates: ${data[0]?.base ?? ""} to ${data[0]?.quote ?? ""}`}
+          desc="Use the left and right arrow keys to explore exchange rates by date."
           data={data}
           margin={{
             top: 20,
@@ -79,8 +83,8 @@ export default function Chart({ dark, data, range, ticks }: ChartProps) {
         >
           <defs>
             <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#D8FF3E" stopOpacity={0.55} />
-              <stop offset="100%" stopColor="#D8FF3E" stopOpacity={0} />
+              <stop offset="0%" stopColor={dark ? "#D8FF3E" : "#4d7c0f"} stopOpacity={0.55} />
+              <stop offset="100%" stopColor={dark ? "#D8FF3E" : "#4d7c0f"} stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
@@ -92,12 +96,14 @@ export default function Chart({ dark, data, range, ticks }: ChartProps) {
             dataKey="date"
             ticks={ticks}
             tickFormatter={formatTick}
+            tick={{ fill: dark ? "#d4d4d4" : "#404040" }}
             tickLine={false}
             axisLine={false}
             minTickGap={30}
           />
           <YAxis
             tickFormatter={(value: number) => value.toFixed(2)}
+            tick={{ fill: dark ? "#d4d4d4" : "#404040" }}
             tickLine={false}
             axisLine={false}
             domain={["dataMin - 0.0002", "dataMax + 0.0002"]}
@@ -112,19 +118,21 @@ export default function Chart({ dark, data, range, ticks }: ChartProps) {
 
           <Area
             dataKey="rate"
-            stroke={dark ? "#D8FF3E" : "#cbf542"} // darker in light mode
+            isAnimationActive={false}
+            stroke={dark ? "#D8FF3E" : "#4d7c0f"}
             strokeWidth={3}
             fill="url(#gradient)"
             dot={false}
             activeDot={{
               r: 5,
-              fill: dark ? "#D8FF3E" : "#cbf542",
+              fill: dark ? "#D8FF3E" : "#4d7c0f",
               stroke: dark ? "#171717" : "#ffffff",
               strokeWidth: 3,
             }}
           />
           {/* <Area
             dataKey="rate"
+            isAnimationActive={false}
             stroke="#D8FF3E"
             strokeWidth={3}
             fill="url(#gradient)"

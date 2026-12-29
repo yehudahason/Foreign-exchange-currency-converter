@@ -14,7 +14,6 @@ type HeaderProps = {
 
 export default function Header({
   isError,
-  error,
   isPending,
   todayrates,
   reset,
@@ -63,17 +62,24 @@ export default function Header({
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-current"></span>{" "}
           Live markets
         </div>
-        <div className="dark:bg-neutral-700 bg-surface overflow-hidden whitespace-nowrap w-full text-preset-5">
+        <div
+          role="region"
+          aria-label="Latest market rates"
+          tabIndex={0}
+          className="market-ticker dark:bg-neutral-700 bg-surface min-w-0 overflow-hidden whitespace-nowrap w-full text-preset-5"
+        >
+          {isPending && <p role="status" className="text-text dark:text-neutral-200">Loading market rates…</p>}
           {isError && (
             <span
+              role="status"
               className="dark:text-gray-50 
             text-text
             text-preset-5  py-2 w-full flex justify-center items-center h-full"
             >
-              Failed to fetched
+              Failed to fetch latest market rates
             </span>
           )}
-          <ul className="flex items-center w-max animate-marquee ">
+          <ul aria-label="Latest exchange rates" className="flex items-center w-max animate-marquee ">
             {isPending
               ? ""
               : todayrates?.map((item) => {

@@ -1,3 +1,4 @@
+import { useRef, type KeyboardEvent } from "react";
 import { LogsItems, Pairs } from "../types";
 
 type NavBarProps = {
@@ -19,6 +20,22 @@ export default function NavBar({
     { id: "favorites", label: "FAVORITES", count: favorites.length },
     { id: "log", label: "LOG", count: logs.length },
   ];
+
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number;
+    switch (event.key) {
+      case "ArrowRight": next = (index + 1) % tabs.length; break;
+      case "ArrowLeft": next = (index - 1 + tabs.length) % tabs.length; break;
+      case "Home": next = 0; break;
+      case "End": next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    setActive(tabs[next].id);
+    tabRefs.current[next]?.focus();
+  }
 
   return (
     <div className="flex w-full max-w-6xl">
@@ -46,15 +63,18 @@ export default function NavBar({
         aria-label="Dashboard sections"
         className="hidden w-full border-b dark:border-zinc-800 border-gray-400 text-preset-3 md:flex"
       >
-        <div role="tablist" aria-orientation="horizontal" className="flex">
-          {tabs.map((tab) => (
+        <div role="tablist" aria-label="Dashboard sections" aria-orientation="horizontal" className="flex">
+          {tabs.map((tab, index) => (
             <button
               key={tab.id}
               id={`${tab.id}-tab`}
+              ref={(element) => { tabRefs.current[index] = element; }}
+              onKeyDown={(event) => handleTabKey(event, index)}
               role="tab"
               type="button"
               aria-selected={active === tab.id}
               aria-controls={`${tab.id}-panel`}
+              aria-label={tab.count === null ? tab.label : `${tab.label} (${tab.count} items)`}
               tabIndex={active === tab.id ? 0 : -1}
               onClick={() => setActive(tab.id)}
               className={`relative flex cursor-pointer items-center gap-2 px-6 py-4
@@ -62,7 +82,7 @@ export default function NavBar({
                 focus-visible:outline-2 focus-visible:outline-amber-600 focus-visible:outline-offset-2
                 ${
                   active === tab.id
-                    ? "dark:text-white text-text after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-lime-400"
+                    ? "dark:text-white text-text after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-lime-700 dark:after:bg-lime-400"
                     : "dark:text-zinc-400 text-text hover:text-gray-500 dark:hover:text-white"
                 }`}
             >
@@ -70,8 +90,8 @@ export default function NavBar({
 
               {tab.count !== null && (
                 <span
-                  aria-label={`${tab.count} items`}
-                  className="flex h-6 min-w-6 items-center justify-center rounded-full dark:bg-lime-500/20 px-1 py-3 text-preset-4 font-semibold dark:text-lime-400 bg-lime-600 text-lime-200"
+                  aria-hidden="true"
+                  className="flex h-6 min-w-6 items-center justify-center rounded-full dark:bg-lime-500/20 px-1 py-3 text-preset-4 font-semibold dark:text-lime-400 bg-lime-800 text-white"
                 >
                   {tab.count}
                 </span>
