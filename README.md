@@ -16,7 +16,7 @@ This is a solution to the [FX Checker challenge on Frontend Mentor](https://www.
 
 ## Author
 
-- Frontend Mentor - [Yehuda Hason](https://www.frontendmentor.io/profile/yehudahason)
+Coded by [Yehuda Hason](https://github.com/yehudahason).
 
 ## Tests
 
